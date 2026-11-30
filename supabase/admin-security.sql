@@ -136,10 +136,24 @@ insert into public.property_options (group_name, label, sort_order) values
 on conflict (group_name, label) do nothing;
 
 -- ============================================================================
--- 5. COLUNA PUBLISHED (RASCUNHOS) & RLS NA TABELA PROPERTIES
+-- 5. COLUNA PUBLISHED (RASCUNHOS), META_DESCRIPTION (SEO) & RLS NA TABELA PROPERTIES
 -- ============================================================================
 alter table public.properties
   add column if not exists published boolean not null default true;
+
+alter table public.properties
+  add column if not exists meta_description text;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'properties_meta_description_length_chk'
+  ) then
+    alter table public.properties
+      add constraint properties_meta_description_length_chk
+      check (meta_description is null or char_length(meta_description) <= 200) not valid;
+  end if;
+end $$;
 
 alter table public.properties enable row level security;
 

@@ -12,6 +12,8 @@ import {
   X,
   Loader2,
   Film,
+  Sparkles,
+  Search,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { supabase } from '../../src/lib/supabase';
@@ -22,7 +24,11 @@ import {
   uploadPropertyImage,
   uploadPropertyVideo,
 } from '../../src/lib/imageUpload';
-import { propertyFormSchema, slugify } from '../../src/lib/propertySchema';
+import {
+  generateSeoMetaDescription,
+  propertyFormSchema,
+  slugify,
+} from '../../src/lib/propertySchema';
 import type { Property } from '../../types';
 
 interface ImageItem {
@@ -62,6 +68,7 @@ const PropertyForm: React.FC = () => {
   const [petFriendly, setPetFriendly] = useState(false);
   const [published, setPublished] = useState(true);
   const [description, setDescription] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
   const [video, setVideo] = useState('');
 
   // Features tags
@@ -107,6 +114,7 @@ const PropertyForm: React.FC = () => {
         setPetFriendly(Boolean(prop.pet_friendly));
         setPublished(prop.published !== false);
         setDescription(prop.description || '');
+        setMetaDescription(prop.meta_description || '');
         setVideo(prop.video || '');
         setFeatures(Array.isArray(prop.features) ? prop.features : []);
         setImages(
@@ -243,6 +251,7 @@ const PropertyForm: React.FC = () => {
       pet_friendly: petFriendly,
       published,
       description,
+      meta_description: metaDescription,
       video: video.trim() || undefined,
     });
 
@@ -269,6 +278,7 @@ const PropertyForm: React.FC = () => {
         built_area: parsed.data.built_area ?? null,
         land_area: parsed.data.land_area ?? null,
         description: parsed.data.description || '',
+        meta_description: parsed.data.meta_description || null,
       };
 
       const { error } = isEditing
@@ -604,6 +614,82 @@ const PropertyForm: React.FC = () => {
                 placeholder="Descreva os diferenciais, pontos de referência próximos, condições de financiamento e lazer..."
                 className="w-full bg-pearl border border-gray-300 rounded-sm p-3 text-sm text-dark focus:outline-none focus:border-gold-dark"
               />
+            </div>
+
+            {/* Meta Description (SEO — Google & WhatsApp) */}
+            <div className="pt-4 border-t border-gray-100 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="prop-meta-desc"
+                  className="block text-xs font-bold text-navy uppercase tracking-wide"
+                >
+                  Meta Description (SEO — Google e WhatsApp)
+                </label>
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                      metaDescription.length === 0
+                        ? 'bg-pearl text-gray-600'
+                        : metaDescription.length >= 110 && metaDescription.length <= 155
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }`}
+                  >
+                    {metaDescription.length} / 160 caracteres
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMetaDescription(
+                        generateSeoMetaDescription({
+                          category,
+                          beds,
+                          area,
+                          location,
+                          price,
+                          type,
+                        })
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-gold-dark hover:text-navy bg-gold/15 hover:bg-gold/25 px-3 py-1.5 rounded-sm transition-colors"
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    Gerar sugestão automática
+                  </button>
+                </div>
+              </div>
+
+              <textarea
+                id="prop-meta-desc"
+                rows={3}
+                maxLength={160}
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+                placeholder="Resumo curto (ideal: 120 a 155 caracteres) com bairro, quartos, preço e chamada para ação. Se deixar em branco, o site usa automaticamente o início da descrição."
+                className="w-full bg-pearl border border-gray-300 rounded-sm p-3 text-sm text-dark focus:outline-none focus:border-gold-dark"
+              />
+              {fieldErrors.meta_description && (
+                <p className="text-xs text-red-700">{fieldErrors.meta_description}</p>
+              )}
+
+              {/* Prévia ao vivo no Google */}
+              <div className="bg-pearl/80 border border-gray-200 rounded-sm p-4 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-1.5">
+                  <Search size={12} aria-hidden="true" />
+                  Prévia no Google
+                </div>
+                <p className="text-xs text-emerald-800 truncate">
+                  https://www.fabriciomagioli.com.br/imovel/{slug || 'slug-do-imovel'}
+                </p>
+                <p className="text-base font-medium text-[#1a0dab] leading-snug truncate">
+                  {title || 'Título do imóvel'} em {location || 'Rio de Janeiro'} | Fabrício Magioli
+                </p>
+                <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">
+                  {metaDescription.trim() ||
+                    description.trim().slice(0, 155) ||
+                    'Confira os detalhes deste imóvel exclusivo no Rio de Janeiro com financiamento facilitado e uso de FGTS.'}
+                </p>
+              </div>
             </div>
 
             <div>

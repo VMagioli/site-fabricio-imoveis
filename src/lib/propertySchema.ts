@@ -53,6 +53,11 @@ export const propertyFormSchema = z.object({
   pet_friendly: z.boolean().default(false),
   published: z.boolean().default(true),
   description: z.string().trim().max(8000).optional(),
+  meta_description: z
+    .string()
+    .trim()
+    .max(160, 'A Meta Description deve ter no máximo 160 caracteres')
+    .optional(),
   video: z
     .string()
     .trim()
@@ -64,3 +69,32 @@ export const propertyFormSchema = z.object({
 });
 
 export type PropertyFormValues = z.infer<typeof propertyFormSchema>;
+
+export function generateSeoMetaDescription(input: {
+  category?: string;
+  beds?: string | number;
+  area?: string;
+  location?: string;
+  price?: string;
+  type?: string;
+}): string {
+  const cat = (input.category || 'Imóvel').trim();
+  const bedsNum = Number(input.beds);
+  const bedsPart =
+    !Number.isNaN(bedsNum) && bedsNum > 0
+      ? ` ${bedsNum} ${bedsNum === 1 ? 'quarto' : 'quartos'}`
+      : '';
+  const areaPart = input.area?.trim() ? ` (${input.area.trim()})` : '';
+  const locPart = input.location?.trim() ? ` em ${input.location.trim()}` : ' no Rio de Janeiro';
+  const pricePart = input.price?.trim() ? `, a partir de ${input.price.trim()}` : '';
+  const cta =
+    input.type === 'Alugar'
+      ? ' Confira fotos e agende sua visita com Fabrício Magioli.'
+      : ' Use FGTS e simule financiamento com Fabrício Magioli.';
+
+  const full = `${cat}${bedsPart}${areaPart}${locPart}${pricePart}.${cta}`;
+  if (full.length <= 160) return full;
+
+  const compact = `${cat}${bedsPart}${locPart}${pricePart}. Agende sua visita com Fabrício Magioli.`;
+  return compact.length <= 160 ? compact : `${compact.slice(0, 157).trimEnd()}...`;
+}

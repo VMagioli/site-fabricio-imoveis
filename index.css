@@ -39,6 +39,12 @@
   background-position: 0 0, 8px 8px;
 }
 
+.bg-dot-grid {
+  background-color: #F8F9FA;
+  background-image: radial-gradient(#d5dae0 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
 @keyframes scroll {
   0% {
     transform: translateX(0);

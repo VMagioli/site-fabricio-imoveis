@@ -18,6 +18,7 @@ export interface Property {
   built_area?: number;
   pet_friendly?: boolean;
   description?: string;
+  meta_description?: string;
   features?: string[];
   published?: boolean;
   created_at?: string;

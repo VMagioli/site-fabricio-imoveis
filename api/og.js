@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     };
 
     let response = await fetch(
-      `${SUPABASE_URL}/rest/v1/properties?slug=eq.${encodeURIComponent(rawSlug)}&select=title,description,image,slug,published`,
+      `${SUPABASE_URL}/rest/v1/properties?slug=eq.${encodeURIComponent(rawSlug)}&select=title,description,meta_description,image,slug,published`,
       { headers }
     );
 
@@ -45,7 +45,9 @@ export default async function handler(req, res) {
 
     const title = escapeHtml(`${property.title} | Fabrício Magioli`);
     const description = escapeHtml(
-      property.description?.substring(0, 160) || 'Confira este imóvel exclusivo.'
+      property.meta_description?.trim() ||
+        property.description?.substring(0, 160) ||
+        'Confira este imóvel exclusivo.'
     );
     const rawImage = property.image && property.image[0] ? String(property.image[0]) : '';
     const image = rawImage.startsWith('https://') ? escapeHtml(rawImage) : '';

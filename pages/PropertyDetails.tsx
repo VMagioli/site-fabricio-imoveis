@@ -275,6 +275,11 @@ const PropertyDetails: React.FC = () => {
     ? Number(property.price.replace(/[^\d,]/g, '').replace(',', '.')) || undefined
     : undefined;
 
+  const seoDescription =
+    property.meta_description?.trim() ||
+    property.description?.substring(0, 155) ||
+    'Confira os detalhes deste imóvel exclusivo no Rio de Janeiro.';
+
   const listingJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -282,6 +287,7 @@ const PropertyDetails: React.FC = () => {
         '@type': 'RealEstateListing',
         name: property.title,
         description:
+          property.meta_description?.trim() ||
           property.description?.substring(0, 300) ||
           `Confira ${property.title} em ${property.location}.`,
         url: `https://www.fabriciomagioli.com.br/imovel/${property.slug}`,
@@ -342,10 +348,7 @@ const PropertyDetails: React.FC = () => {
     <main id="conteudo-principal" className="bg-pearl min-h-screen pb-20">
       <SEO
         title={`${property.title} em ${property.location}`}
-        description={
-          property.description?.substring(0, 155) ||
-          'Confira os detalhes deste imóvel exclusivo no Rio de Janeiro.'
-        }
+        description={seoDescription}
         image={property.image?.[0]}
       />
       <Helmet>
