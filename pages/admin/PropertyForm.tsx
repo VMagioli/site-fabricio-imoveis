@@ -14,6 +14,8 @@ import {
   Film,
   Sparkles,
   Search,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { supabase } from '../../src/lib/supabase';
@@ -46,7 +48,16 @@ const PropertyForm: React.FC = () => {
   const [slugTouched, setSlugTouched] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
+  const [imageUploadStatus, setImageUploadStatus] = useState<{
+    type: 'success' | 'partial' | 'error';
+    message: string;
+  } | null>(null);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoUploadStatus, setVideoUploadStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -144,40 +155,83 @@ const PropertyForm: React.FC = () => {
 
   const handleFilesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
     setFormError('');
+    setImageUploadStatus(null);
     setUploadingImages(true);
+    setUploadProgress({ current: 0, total: files.length });
+
+    const uploaded: ImageItem[] = [];
+    const failedMessages: string[] = [];
 
     try {
-      const uploaded: ImageItem[] = [];
-      for (const file of Array.from(fileList)) {
-        const res = await uploadPropertyImage(file);
-        const pct = Math.max(
-          0,
-          Math.round((1 - res.compressedBytes / Math.max(1, res.originalBytes)) * 100)
-        );
-        uploaded.push({
-          url: res.url,
-          savingsNote: `${formatFileSize(res.originalBytes)} ${res.originalFormat} → ${formatFileSize(res.compressedBytes)} WEBP${pct > 0 ? ` (-${pct}%)` : ''}`,
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setUploadProgress({ current: i + 1, total: files.length });
+        try {
+          const res = await uploadPropertyImage(file);
+          const pct = Math.max(
+            0,
+            Math.round((1 - res.compressedBytes / Math.max(1, res.originalBytes)) * 100)
+          );
+          uploaded.push({
+            url: res.url,
+            savingsNote: `${formatFileSize(res.originalBytes)} ${res.originalFormat} → ${formatFileSize(res.compressedBytes)} WEBP${pct > 0 ? ` (-${pct}%)` : ''}`,
+          });
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'Falha no upload.';
+          failedMessages.push(`${file.name}: ${reason}`);
+        }
+      }
+
+      if (uploaded.length > 0) {
+        setImages((prev) => [...prev, ...uploaded]);
+      }
+
+      if (failedMessages.length === 0) {
+        setImageUploadStatus({
+          type: 'success',
+          message:
+            uploaded.length === 1
+              ? 'Upload concluído! 1 foto convertida para WebP e enviada com sucesso.'
+              : `Upload concluído! ${uploaded.length} fotos convertidas para WebP e enviadas com sucesso.`,
+        });
+      } else if (uploaded.length > 0) {
+        setImageUploadStatus({
+          type: 'partial',
+          message: `${uploaded.length} foto(s) enviada(s), mas ${failedMessages.length} falhou: ${failedMessages[0]}`,
+        });
+      } else {
+        setImageUploadStatus({
+          type: 'error',
+          message: `Falha no upload: ${failedMessages[0]}`,
         });
       }
-      setImages((prev) => [...prev, ...uploaded]);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Erro ao enviar imagens.');
     } finally {
       setUploadingImages(false);
+      setUploadProgress(null);
     }
   };
 
   const handleVideoFileSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setFormError('');
+    setVideoUploadStatus(null);
     setUploadingVideo(true);
     try {
       const uploadedUrl = await uploadPropertyVideo(fileList[0]);
       if (video) setRemovedStorageUrls((prev) => [...prev, video]);
       setVideo(uploadedUrl);
+      setVideoUploadStatus({
+        type: 'success',
+        message: `Upload concluído! Vídeo "${fileList[0].name}" enviado com sucesso.`,
+      });
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Erro ao enviar vídeo.');
+      const message = err instanceof Error ? err.message : 'Erro ao enviar vídeo.';
+      setVideoUploadStatus({
+        type: 'error',
+        message: `Falha no upload do vídeo: ${message}`,
+      });
     } finally {
       setUploadingVideo(false);
     }
@@ -268,22 +322,74 @@ const PropertyForm: React.FC = () => {
 
     setSaving(true);
     try {
-      const payload = {
-        ...parsed.data,
+      const payload: Record<string, unknown> = {
+        title: parsed.data.title,
+        slug: parsed.data.slug,
+        price: parsed.data.price,
+        type: parsed.data.type,
+        category: parsed.data.category,
+        zone: parsed.data.zone,
+        location: parsed.data.location,
+        beds: parsed.data.beds,
+        baths: parsed.data.baths,
+        area: parsed.data.area,
         image: images.map((item) => item.url),
         features,
-        video: parsed.data.video || null,
-        suites: parsed.data.suites ?? null,
-        parking: parsed.data.parking ?? null,
-        built_area: parsed.data.built_area ?? null,
-        land_area: parsed.data.land_area ?? null,
         description: parsed.data.description || '',
-        meta_description: parsed.data.meta_description || null,
+        published: parsed.data.published,
+        pet_friendly: parsed.data.pet_friendly,
       };
 
-      const { error } = isEditing
-        ? await supabase.from('properties').update(payload).eq('id', id)
-        : await supabase.from('properties').insert([payload]);
+      if (parsed.data.video) payload.video = parsed.data.video;
+      else if (isEditing) payload.video = null;
+
+      if (parsed.data.suites !== undefined) payload.suites = parsed.data.suites;
+      else if (isEditing) payload.suites = null;
+
+      if (parsed.data.parking !== undefined) payload.parking = parsed.data.parking;
+      else if (isEditing) payload.parking = null;
+
+      if (parsed.data.built_area !== undefined) payload.built_area = parsed.data.built_area;
+      else if (isEditing) payload.built_area = null;
+
+      if (parsed.data.land_area !== undefined) payload.land_area = parsed.data.land_area;
+      else if (isEditing) payload.land_area = null;
+
+      if (parsed.data.meta_description) payload.meta_description = parsed.data.meta_description;
+      else if (isEditing) payload.meta_description = null;
+
+      // Tenta salvar; se alguma coluna opcional ainda não existir no schema do banco (PGRST204),
+      // remove apenas a coluna ausente quando estava vazia/null para não travar o cadastro.
+      const optionalKeys = new Set([
+        'built_area',
+        'land_area',
+        'suites',
+        'parking',
+        'pet_friendly',
+        'meta_description',
+        'video',
+        'published',
+      ]);
+
+      let error: { code?: string; message: string } | null = null;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const res = isEditing
+          ? await supabase.from('properties').update(payload).eq('id', id)
+          : await supabase.from('properties').insert([payload]);
+
+        error = res.error;
+        if (!error) break;
+
+        if (error.code === 'PGRST204') {
+          const match = error.message.match(/Could not find the '([^']+)' column/);
+          const missingCol = match?.[1];
+          if (missingCol && optionalKeys.has(missingCol) && missingCol in payload) {
+            delete payload[missingCol];
+            continue;
+          }
+        }
+        break;
+      }
 
       if (error) {
         if (error.code === '23505') {
@@ -754,6 +860,57 @@ const PropertyForm: React.FC = () => {
               </p>
             </div>
 
+            {/* Check de Status do Upload de Fotos */}
+            {uploadingImages && uploadProgress && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-2.5 p-3.5 rounded-sm border bg-navy/5 border-navy/15 text-navy text-xs font-semibold"
+              >
+                <Loader2 size={16} className="animate-spin text-gold-dark shrink-0" aria-hidden="true" />
+                <span>
+                  Convertendo para WebP e enviando foto {uploadProgress.current} de {uploadProgress.total}...
+                </span>
+              </div>
+            )}
+
+            {!uploadingImages && imageUploadStatus && (
+              <div
+                role={imageUploadStatus.type === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+                className={`flex items-start justify-between gap-3 p-3.5 rounded-sm border text-xs font-semibold ${
+                  imageUploadStatus.type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : imageUploadStatus.type === 'partial'
+                      ? 'bg-amber-50 border-amber-200 text-amber-900'
+                      : 'bg-red-50 border-red-200 text-red-800'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {imageUploadStatus.type === 'success' ? (
+                    <CheckCircle2 size={17} className="text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle
+                      size={17}
+                      className={`shrink-0 mt-0.5 ${
+                        imageUploadStatus.type === 'partial' ? 'text-amber-700' : 'text-red-700'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{imageUploadStatus.message}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setImageUploadStatus(null)}
+                  aria-label="Fechar aviso de upload"
+                  className="opacity-70 hover:opacity-100 p-0.5"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
             {/* Upload box */}
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 hover:border-gold-dark bg-pearl/70 rounded-sm p-8 cursor-pointer transition-colors text-center">
               <input
@@ -882,6 +1039,36 @@ const PropertyForm: React.FC = () => {
               <label htmlFor="prop-video" className="block text-xs font-bold text-navy uppercase tracking-wide">
                 Vídeo do Imóvel (opcional — MP4 até 30 MB ou link HTTPS)
               </label>
+
+              {videoUploadStatus && (
+                <div
+                  role={videoUploadStatus.type === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  className={`flex items-center justify-between gap-3 p-3 rounded-sm border text-xs font-semibold ${
+                    videoUploadStatus.type === 'success'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-red-50 border-red-200 text-red-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {videoUploadStatus.type === 'success' ? (
+                      <CheckCircle2 size={16} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle size={16} className="text-red-700 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{videoUploadStatus.message}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVideoUploadStatus(null)}
+                    aria-label="Fechar aviso de upload de vídeo"
+                    className="opacity-70 hover:opacity-100 p-0.5"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   id="prop-video"

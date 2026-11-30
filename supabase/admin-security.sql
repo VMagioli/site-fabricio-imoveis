@@ -136,13 +136,22 @@ insert into public.property_options (group_name, label, sort_order) values
 on conflict (group_name, label) do nothing;
 
 -- ============================================================================
--- 5. COLUNA PUBLISHED (RASCUNHOS), META_DESCRIPTION (SEO) & RLS NA TABELA PROPERTIES
+-- 5. COLUNAS OPCIONAIS, PUBLISHED (RASCUNHOS), META_DESCRIPTION (SEO) & RLS EM PROPERTIES
 -- ============================================================================
 alter table public.properties
-  add column if not exists published boolean not null default true;
-
-alter table public.properties
+  add column if not exists zone text,
+  add column if not exists video text,
+  add column if not exists suites integer,
+  add column if not exists parking integer,
+  add column if not exists built_area numeric,
+  add column if not exists land_area numeric,
+  add column if not exists pet_friendly boolean not null default false,
+  add column if not exists features text[] default '{}',
+  add column if not exists published boolean not null default true,
   add column if not exists meta_description text;
+
+-- Força atualização imediata do cache de schema da API REST do Supabase (PostgREST)
+notify pgrst, 'reload schema';
 
 do $$
 begin
