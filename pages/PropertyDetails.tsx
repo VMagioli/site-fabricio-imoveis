@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../src/lib/supabase';
 import { withRetry } from '../src/lib/retry';
+import { trackEvent } from '../src/lib/analytics';
 import { Property } from '../types';
 import { z } from 'zod';
 import SEO from '../components/SEO';
@@ -201,6 +202,11 @@ const PropertyDetails: React.FC = () => {
       // Só confirma recebimento e limpa o formulário se a gravação no banco foi confirmada
       setSubmitStatus('saved');
       setFormData({ name: '', contact: '', message: '', check_visit: '' });
+      trackEvent('envio_agendamento', {
+        canal_destino: 'supabase_whatsapp',
+        posicao_pagina: 'ficha_imovel',
+        imovel_slug: property?.slug || '',
+      });
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error('Erro ao salvar lead no Supabase:', err);
@@ -348,6 +354,7 @@ const PropertyDetails: React.FC = () => {
     <main id="conteudo-principal" className="bg-pearl min-h-screen pb-20">
       <SEO
         title={`${property.title} em ${property.location}`}
+        path={`/imovel/${property.slug}`}
         description={seoDescription}
         image={property.image?.[0]}
       />
@@ -779,6 +786,13 @@ const PropertyDetails: React.FC = () => {
                   href="https://wa.me/5521990132992"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent('clique_whatsapp', {
+                      canal_destino: 'whatsapp',
+                      posicao_pagina: 'ficha_imovel_sidebar',
+                      imovel_slug: property.slug,
+                    })
+                  }
                   className="text-gold-dark font-bold hover:underline text-sm"
                 >
                   (21) 99013-2992

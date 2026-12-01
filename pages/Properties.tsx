@@ -279,6 +279,7 @@ const Properties: React.FC = () => {
     <main id="conteudo-principal" className="bg-pearl min-h-screen pt-32 pb-20">
       <SEO
         title={neighborhood ? neighborhood.title : 'Catálogo de Imóveis no Rio de Janeiro'}
+        path={neighborhood ? `/imoveis/${neighborhood.slug}` : '/imoveis'}
         description={
           neighborhood
             ? neighborhood.metaDescription

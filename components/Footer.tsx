@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../src/lib/supabase';
+import { trackEvent } from '../src/lib/analytics';
 import { Instagram, Facebook, Phone, Mail, ArrowUp, Check, Loader2 } from 'lucide-react';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,6 +48,10 @@ const Footer: React.FC = () => {
       setStatus('success');
       setFeedbackMessage('Cadastrado com sucesso!');
       setEmail('');
+      trackEvent('assinar_newsletter', {
+        canal_destino: 'newsletter',
+        posicao_pagina: 'rodape',
+      });
       setTimeout(() => {
         setStatus('idle');
         setFeedbackMessage('');
@@ -132,6 +137,11 @@ const Footer: React.FC = () => {
                   Política de Privacidade
                 </Link>
               </li>
+              <li>
+                <Link to="/termos" className="hover:text-gold transition-colors">
+                  Termos de Uso
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -141,13 +151,31 @@ const Footer: React.FC = () => {
             <ul className="space-y-6 text-sm font-light text-pearl/85">
               <li className="flex items-center gap-4">
                 <Phone className="text-gold flex-shrink-0" size={18} aria-hidden="true" />
-                <a href="tel:+5521990132992" className="hover:text-gold transition-colors">
+                <a
+                  href="tel:+5521990132992"
+                  onClick={() =>
+                    trackEvent('clique_telefone', {
+                      canal_destino: 'telefone',
+                      posicao_pagina: 'rodape',
+                    })
+                  }
+                  className="hover:text-gold transition-colors"
+                >
                   +55 21 99013-2992
                 </a>
               </li>
               <li className="flex items-center gap-4">
                 <Mail className="text-gold flex-shrink-0" size={18} aria-hidden="true" />
-                <a href="mailto:magiolifabricio@gmail.com" className="hover:text-gold transition-colors">
+                <a
+                  href="mailto:magiolifabricio@gmail.com"
+                  onClick={() =>
+                    trackEvent('clique_email', {
+                      canal_destino: 'email',
+                      posicao_pagina: 'rodape',
+                    })
+                  }
+                  className="hover:text-gold transition-colors"
+                >
                   magiolifabricio@gmail.com
                 </a>
               </li>

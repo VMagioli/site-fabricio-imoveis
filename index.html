@@ -9,10 +9,11 @@
   <title>Fabrício Magioli | Imóveis no Rio de Janeiro</title>
   <meta
     name="description"
-    content="Saia do aluguel agora! Encontre apartamentos, casas e terrenos no Rio de Janeiro com Fabrício Magioli (CRECI-RJ 106924). Financiamento facilitado, uso de FGTS e subsídios do governo."
+    content="Encontre apartamentos, casas e terrenos no RJ com Fabrício Magioli (CRECI-RJ 106924). Renda a partir de R$ 2.000, uso de FGTS e financiamento facilitado."
     data-rh="true"
   />
   <meta name="theme-color" content="#0D1B2A" />
+  <!--head-tags-->
 
   <!-- Preload LCP Hero Image -->
   <link
@@ -20,7 +21,7 @@
     as="image"
     type="image/webp"
     href="/images/hero-rj-desktop.webp"
-    imagesrcset="/images/hero-rj-mobile.webp 768w, /images/hero-rj-desktop.webp 1600w"
+    imagesrcset="/images/hero-rj-mobile.webp 768w, /images/hero-rj-desktop.webp 1440w"
     imagesizes="100vw"
     fetchpriority="high"
   />
@@ -39,21 +40,47 @@
           "@type": "RealEstateAgent",
           "@id": "https://www.fabriciomagioli.com.br/#agent",
           "name": "Fabrício Magioli Imóveis",
+          "alternateName": "Fabrício Magioli Corretor de Imóveis",
+          "identifier": "CRECI-RJ 106924",
           "url": "https://www.fabriciomagioli.com.br/",
-          "image": "https://www.fabriciomagioli.com.br/images/foto-fabricio-frente.webp",
+          "image": "https://www.fabriciomagioli.com.br/og-image.jpg",
+          "logo": "https://www.fabriciomagioli.com.br/images/foto-fabricio-frente.webp",
           "telephone": "+55-21-99013-2992",
           "email": "magiolifabricio@gmail.com",
-          "areaServed": {
-            "@type": "City",
-            "name": "Rio de Janeiro",
+          "priceRange": "$$",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Campo Grande, Rio de Janeiro",
             "addressRegion": "RJ",
             "addressCountry": "BR"
           },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "09:00",
+              "closes": "18:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "Saturday",
+              "opens": "09:00",
+              "closes": "14:00"
+            }
+          ],
+          "areaServed": [
+            { "@type": "City", "name": "Rio de Janeiro" },
+            { "@type": "AdministrativeArea", "name": "Zona Oeste do Rio de Janeiro" },
+            { "@type": "AdministrativeArea", "name": "Baixada Fluminense" },
+            { "@type": "City", "name": "Nova Iguaçu" },
+            { "@type": "City", "name": "Duque de Caxias" },
+            { "@type": "City", "name": "Niterói" }
+          ],
           "sameAs": [
             "https://www.instagram.com/fabriciomagioli/",
             "https://www.facebook.com/fabricio.magioli"
           ],
-          "description": "Assessoria imobiliária consultiva no Rio de Janeiro (CRECI-RJ 106924), especialista na Zona Oeste, apartamentos, casas e terrenos com financiamento facilitado e uso de FGTS."
+          "description": "Assessoria imobiliária consultiva no Rio de Janeiro (CRECI-RJ 106924), com atendimento por agendamento em Campo Grande. Especialista na Zona Oeste, Baixada Fluminense e todo o RJ, com financiamento facilitado, renda a partir de R$ 2.000, FGTS e subsídios."
         },
         {
           "@type": "WebSite",
@@ -71,7 +98,7 @@
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root"><!--app-html--></div>
   <script type="module" src="/index.tsx"></script>
 </body>
 

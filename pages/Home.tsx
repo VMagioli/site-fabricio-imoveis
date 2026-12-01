@@ -20,7 +20,8 @@ const Home: React.FC = () => {
     <main id="conteudo-principal">
       <SEO
         title="Fabrício Magioli | Imóveis no Rio de Janeiro"
-        description="Saia do aluguel agora! Encontre apartamentos e casas no Rio de Janeiro com financiamento facilitado, uso de FGTS e subsídios do governo."
+        path="/"
+        description="Encontre apartamentos, casas e terrenos no RJ com Fabrício Magioli (CRECI-RJ 106924). Renda a partir de R$ 2.000, uso de FGTS e financiamento facilitado."
       />
       <Hero />
       <QuickSearch />

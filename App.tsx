@@ -1,14 +1,16 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import ScrollToTop from './components/ScrollToTop';
 import Footer from './components/Footer';
 import Home from './pages/Home';
+import { initAnalytics, trackPageView } from './src/lib/analytics';
 
 const Properties = lazy(() => import('./pages/Properties'));
 const PropertyDetails = lazy(() => import('./pages/PropertyDetails'));
 const Contact = lazy(() => import('./pages/Contact'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfUse = lazy(() => import('./pages/TermsOfUse'));
 const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'));
 
 const RouteFallback: React.FC = () => (
@@ -20,6 +22,14 @@ const RouteFallback: React.FC = () => (
 const AppShell: React.FC = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/gestao');
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(location.pathname + location.search);
+  }, [location.pathname, location.search]);
 
   return (
     <div className="min-h-screen bg-pearl selection:bg-gold/30 selection:text-navy">
@@ -41,6 +51,7 @@ const AppShell: React.FC = () => {
           <Route path="/imovel/:slug" element={<PropertyDetails />} />
           <Route path="/contato" element={<Contact />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
+          <Route path="/termos" element={<TermsOfUse />} />
           <Route path="/gestao/*" element={<AdminRoutes />} />
         </Routes>
       </Suspense>

@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const isServer = typeof window === 'undefined';
+const supabaseUrl =
+  import.meta.env.VITE_SUPABASE_URL || (isServer ? 'https://placeholder.supabase.co' : '');
+const supabaseAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY || (isServer ? 'ssr-placeholder-key' : '');
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables');

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Building, ChevronDown, Map } from 'lucide-react';
 import { usePropertyOptions } from '../src/hooks/usePropertyOptions';
 import { getLocationsForZone, isLocationCompatibleWithZone } from '../src/data/zoneLocations';
+import { trackEvent } from '../src/lib/analytics';
 
 const QuickSearch: React.FC = () => {
   const navigate = useNavigate();
@@ -30,6 +31,13 @@ const QuickSearch: React.FC = () => {
     if (zone !== 'Todas') params.set('zone', zone);
     if (location !== 'Todos os Bairros') params.set('location', location);
     const qs = params.toString();
+    trackEvent('busca_imoveis', {
+      canal_destino: 'catalogo',
+      posicao_pagina: 'home_busca_rapida',
+      categoria: category,
+      zona: zone,
+      bairro: location,
+    });
     navigate(qs ? `/imoveis?${qs}` : '/imoveis');
   };
 

@@ -8,10 +8,10 @@ const Hero: React.FC = () => {
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <img
           src="/images/hero-rj-desktop.webp"
-          srcSet="/images/hero-rj-mobile.webp 768w, /images/hero-rj-desktop.webp 1600w"
+          srcSet="/images/hero-rj-mobile.webp 768w, /images/hero-rj-desktop.webp 1440w"
           sizes="100vw"
-          width={1600}
-          height={1068}
+          width={1440}
+          height={962}
           alt=""
           fetchPriority="high"
           decoding="async"

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, MessageCircle } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
+import { trackEvent } from '../src/lib/analytics';
 
 const Header: React.FC = () => {
   const location = useLocation();
@@ -73,6 +74,12 @@ const Header: React.FC = () => {
             href="https://wa.me/5521990132992"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackEvent('clique_whatsapp', {
+                canal_destino: 'whatsapp',
+                posicao_pagina: 'header_desktop',
+              })
+            }
             className="flex items-center gap-2 bg-gold hover:bg-gold/90 text-navy font-bold py-3 px-6 rounded-sm transition-all shadow-lg text-sm uppercase tracking-tighter"
           >
             <MessageCircle size={18} aria-hidden="true" />
@@ -116,6 +123,12 @@ const Header: React.FC = () => {
               href="https://wa.me/5521990132992"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackEvent('clique_whatsapp', {
+                  canal_destino: 'whatsapp',
+                  posicao_pagina: 'header_mobile',
+                })
+              }
               className="flex items-center justify-center gap-2 bg-gold text-navy font-bold py-4 rounded-sm"
             >
               <MessageCircle size={20} aria-hidden="true" />

@@ -50,7 +50,9 @@ export default async function handler(req, res) {
         'Confira este imóvel exclusivo.'
     );
     const rawImage = property.image && property.image[0] ? String(property.image[0]) : '';
-    const image = rawImage.startsWith('https://') ? escapeHtml(rawImage) : '';
+    const image = rawImage.startsWith('https://')
+      ? escapeHtml(rawImage)
+      : 'https://www.fabriciomagioli.com.br/og-image.jpg';
     const url = escapeHtml(`https://www.fabriciomagioli.com.br/imovel/${encodeURIComponent(rawSlug)}`);
 
     const html = `<!DOCTYPE html>

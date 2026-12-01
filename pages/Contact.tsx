@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { MessageCircle, Mail, MapPin } from 'lucide-react';
 import { z } from 'zod';
 import SEO from '../components/SEO';
+import { trackEvent } from '../src/lib/analytics';
 
 interface ContactFormData {
   name: string;
@@ -52,6 +53,11 @@ const Contact: React.FC = () => {
     const text = `Olá, me chamo ${validData.name}. Minha pretensão é ${validData.pretension}. ${validData.message || ''}. Contato: ${validData.phone}`;
     const encodedText = encodeURIComponent(text);
     const whatsappUrl = `https://wa.me/5521990132992?text=${encodedText}`;
+    trackEvent('envio_contato', {
+      canal_destino: 'whatsapp',
+      posicao_pagina: 'pagina_contato',
+      pretensao: validData.pretension,
+    });
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
@@ -59,6 +65,7 @@ const Contact: React.FC = () => {
     <main id="conteudo-principal" className="pt-32 pb-20 container mx-auto px-6 min-h-screen bg-pearl">
       <SEO
         title="Fale Conosco"
+        path="/contato"
         description="Entre em contato pelo WhatsApp com Fabrício Magioli e veja como é fácil comprar seu imóvel no Rio de Janeiro. Aprovamos seu crédito com agilidade."
       />
       <h1 className="text-4xl md:text-5xl font-serif text-navy mb-6">Entre em Contato</h1>
@@ -229,13 +236,31 @@ const Contact: React.FC = () => {
             <div className="space-y-4">
               <p className="flex items-center gap-3 text-navy">
                 <MessageCircle size={18} className="text-gold-dark" aria-hidden="true" />
-                <a href="tel:+5521990132992" className="hover:text-gold-dark transition-colors">
+                <a
+                  href="tel:+5521990132992"
+                  onClick={() =>
+                    trackEvent('clique_telefone', {
+                      canal_destino: 'telefone',
+                      posicao_pagina: 'pagina_contato',
+                    })
+                  }
+                  className="hover:text-gold-dark transition-colors"
+                >
                   (21) 99013-2992
                 </a>
               </p>
               <p className="flex items-center gap-3 text-navy">
                 <Mail size={18} className="text-gold-dark" aria-hidden="true" />
-                <a href="mailto:magiolifabricio@gmail.com" className="hover:text-gold-dark transition-colors">
+                <a
+                  href="mailto:magiolifabricio@gmail.com"
+                  onClick={() =>
+                    trackEvent('clique_email', {
+                      canal_destino: 'email',
+                      posicao_pagina: 'pagina_contato',
+                    })
+                  }
+                  className="hover:text-gold-dark transition-colors"
+                >
                   magiolifabricio@gmail.com
                 </a>
               </p>

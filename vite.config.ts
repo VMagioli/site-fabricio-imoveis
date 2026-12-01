@@ -2,7 +2,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   server: {
     port: 3000,
     host: '0.0.0.0',
@@ -13,14 +13,28 @@ export default defineConfig({
       '@': path.resolve(__dirname, '.'),
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom', 'react-helmet-async'],
-          'supabase': ['@supabase/supabase-js'],
-        },
-      },
-    },
+  ssr: {
+    noExternal: ['react-helmet-async'],
   },
-});
+  build: {
+    rollupOptions: isSsrBuild
+      ? {}
+      : {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules/@supabase/')) {
+                return 'supabase';
+              }
+              if (
+                id.includes('node_modules/react/') ||
+                id.includes('node_modules/react-dom/') ||
+                id.includes('node_modules/react-router') ||
+                id.includes('node_modules/react-helmet-async')
+              ) {
+                return 'react-vendor';
+              }
+            },
+          },
+        },
+  },
+}));

@@ -98,16 +98,18 @@ const FaqSection: React.FC = () => {
                     />
                   </button>
                 </h3>
-                {isOpen && (
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className="px-6 pb-6 pt-1 text-gray-700 leading-relaxed text-base"
-                  >
-                    {item.answer}
-                  </div>
-                )}
+                {/* Mantido sempre no DOM HTML (hidden quando fechado) para conformidade com FAQPage */}
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  hidden={!isOpen}
+                  className={`px-6 pb-6 pt-1 text-gray-700 leading-relaxed text-base ${
+                    isOpen ? 'block' : 'hidden'
+                  }`}
+                >
+                  {item.answer}
+                </div>
               </div>
             );
           })}

@@ -5,6 +5,7 @@ const STATIC_ROUTES = [
   { path: '/imoveis', changefreq: 'daily', priority: '0.9' },
   { path: '/contato', changefreq: 'monthly', priority: '0.7' },
   { path: '/politica-de-privacidade', changefreq: 'yearly', priority: '0.3' },
+  { path: '/termos', changefreq: 'yearly', priority: '0.3' },
 ];
 
 const NEIGHBORHOOD_SLUGS = [

@@ -3,5 +3,40 @@ Allow: /
 Disallow: /gestao
 Disallow: /gestao/
 
+# Bots de IA e busca generativa (permitidos em todas as páginas públicas)
+User-agent: GPTBot
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /gestao
+Disallow: /gestao/
+
 Sitemap: https://www.fabriciomagioli.com.br/sitemap.xml
-Agentmap: https://www.fabriciomagioli.com.br/.well-known/ai-catalog.json
