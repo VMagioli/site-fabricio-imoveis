@@ -148,7 +148,32 @@ alter table public.properties
   add column if not exists pet_friendly boolean not null default false,
   add column if not exists features text[] default '{}',
   add column if not exists published boolean not null default true,
-  add column if not exists meta_description text;
+  add column if not exists meta_description text,
+  add column if not exists created_at timestamptz not null default now();
+
+-- Garante geração automática de ID em novos imóveis (compatível com uuid, text ou int/bigint)
+do $$
+declare
+  id_type text;
+  max_num bigint;
+begin
+  select data_type into id_type
+  from information_schema.columns
+  where table_schema = 'public'
+    and table_name = 'properties'
+    and column_name = 'id';
+
+  if id_type = 'uuid' then
+    execute 'alter table public.properties alter column id set default gen_random_uuid()';
+  elsif id_type in ('text', 'character varying') then
+    execute 'alter table public.properties alter column id set default gen_random_uuid()::text';
+  elsif id_type in ('integer', 'bigint', 'smallint') then
+    execute 'create sequence if not exists public.properties_id_seq';
+    execute 'select coalesce(max(id), 0) from public.properties' into max_num;
+    execute format('select setval(''public.properties_id_seq'', %s, true)', greatest(max_num, 1));
+    execute 'alter table public.properties alter column id set default nextval(''public.properties_id_seq'')';
+  end if;
+end $$;
 
 -- Força atualização imediata do cache de schema da API REST do Supabase (PostgREST)
 notify pgrst, 'reload schema';

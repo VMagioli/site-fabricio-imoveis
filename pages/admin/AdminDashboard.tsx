@@ -15,6 +15,7 @@ import {
   Check,
   Loader2,
   QrCode,
+  ArrowUpDown,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { supabase } from '../../src/lib/supabase';
@@ -43,6 +44,7 @@ const AdminDashboard: React.FC = () => {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loadingProperties, setLoadingProperties] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [togglingPublishId, setTogglingPublishId] = useState<string | null>(null);
 
@@ -88,10 +90,14 @@ const AdminDashboard: React.FC = () => {
       let { data, error } = await supabase
         .from('properties')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
 
       if (error && error.code === '42703') {
-        const fallback = await supabase.from('properties').select('*');
+        const fallback = await supabase
+          .from('properties')
+          .select('*')
+          .order('id', { ascending: false });
         data = fallback.data;
         error = fallback.error;
       }
@@ -338,16 +344,43 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const filteredProperties = properties.filter((p) => {
+  const filteredProperties = React.useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      p.title.toLowerCase().includes(q) ||
-      p.location.toLowerCase().includes(q) ||
-      (p.zone || '').toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q)
-    );
-  });
+    const matched = properties.filter((p) => {
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.location.toLowerCase().includes(q) ||
+        (p.zone || '').toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    });
+
+    const sorted = [...matched].sort((a, b) => {
+      const timeA = a.created_at ? Date.parse(a.created_at) : NaN;
+      const timeB = b.created_at ? Date.parse(b.created_at) : NaN;
+      if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+        return sortOrder === 'desc' ? timeB - timeA : timeA - timeB;
+      }
+
+      const numA = Number(a.id);
+      const numB = Number(b.id);
+      if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
+        return sortOrder === 'desc' ? numB - numA : numA - numB;
+      }
+
+      return 0;
+    });
+
+    // Se todos os registros vierem sem created_at e com UUIDs (tie = 0),
+    // fetchProperties já traz em ordem decrescente; ao escolher 'asc', invertemos.
+    const hasComparableField = matched.some((p) => p.created_at || !Number.isNaN(Number(p.id)));
+    if (!hasComparableField && sortOrder === 'asc') {
+      return sorted.reverse();
+    }
+
+    return sorted;
+  }, [properties, searchTerm, sortOrder]);
 
   const formatDate = (iso?: string) => {
     if (!iso) return '—';
@@ -458,9 +491,30 @@ const AdminDashboard: React.FC = () => {
                 className="w-full bg-pearl border border-gray-200 rounded-sm py-2.5 pl-10 pr-4 text-sm text-dark focus:outline-none focus:border-gold-dark"
               />
             </div>
-            <span className="text-xs text-gray-600 font-medium">
-              Exibindo {filteredProperties.length} de {properties.length} imóveis
-            </span>
+            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+              <div className="relative flex items-center">
+                <ArrowUpDown
+                  size={15}
+                  className="absolute left-3 text-gold-dark pointer-events-none"
+                  aria-hidden="true"
+                />
+                <label htmlFor="admin-sort" className="sr-only">
+                  Ordenar imóveis
+                </label>
+                <select
+                  id="admin-sort"
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value as 'desc' | 'asc')}
+                  className="bg-pearl border border-gray-200 rounded-sm py-2.5 pl-9 pr-4 text-xs font-semibold text-navy focus:outline-none focus:border-gold-dark cursor-pointer"
+                >
+                  <option value="desc">Mais recentes primeiro</option>
+                  <option value="asc">Mais antigos primeiro</option>
+                </select>
+              </div>
+              <span className="text-xs text-gray-600 font-medium whitespace-nowrap">
+                Exibindo {filteredProperties.length} de {properties.length} imóveis
+              </span>
+            </div>
           </div>
 
           {loadingProperties ? (
